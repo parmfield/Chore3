@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chore Quest RPG</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__content">
+      <div>
+        <p class="tag">Family RPG</p>
+        <h1>Chore Quest</h1>
+        <p class="subtitle">Track chores, earn rewards, and level up together.</p>
+      </div>
+      <div class="hero__actions">
+        <button id="exportData" class="button">Export Save</button>
+        <label class="button button--ghost">
+          Import Save
+          <input id="importData" type="file" accept="application/json" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card" id="profilesSection">
+      <div class="card__header">
+        <h2>Profiles</h2>
+        <div class="profile-selector">
+          <label for="activeProfile">Active profile</label>
+          <select id="activeProfile"></select>
+        </div>
+      </div>
+      <div id="profileStats"></div>
+    </section>
+
+    <section class="card" id="choreSection">
+      <div class="card__header">
+        <h2>Chores</h2>
+        <div class="small-text">Complete chores to gain XP and gold.</div>
+      </div>
+      <div id="choreList" class="stack"></div>
+    </section>
+
+    <section class="card" id="shopSection">
+      <div class="card__header">
+        <h2>Shop</h2>
+        <div class="small-text">Spend gold on rewards.</div>
+      </div>
+      <div id="shopList" class="stack"></div>
+    </section>
+
+    <section class="card" id="talentSection">
+      <div class="card__header">
+        <h2>Talents & Classes</h2>
+        <div class="small-text">Pick talents when you level up.</div>
+      </div>
+      <div id="talentPane" class="stack"></div>
+    </section>
+
+    <section class="card" id="raidSection">
+      <div class="card__header">
+        <h2>Raid Boss</h2>
+        <div class="small-text">Complete big tasks to defeat the boss.</div>
+      </div>
+      <div id="raidPane" class="stack"></div>
+    </section>
+
+    <section class="card card--wide" id="adminSection">
+      <div class="card__header">
+        <h2>Admin Panel</h2>
+        <div class="small-text">Manage profiles, chores, shop items, and raids.</div>
+      </div>
+      <div class="admin-grid">
+        <div class="admin-block">
+          <h3>Profiles</h3>
+          <form id="profileForm" class="form">
+            <label>Name <input name="name" required /></label>
+            <label>Class
+              <select name="class">
+                <option>Warrior</option>
+                <option>Rogue</option>
+                <option>Mage</option>
+                <option>Ranger</option>
+                <option>Cleric</option>
+              </select>
+            </label>
+            <button type="submit" class="button">Add Profile</button>
+          </form>
+          <div id="profileAdminList" class="small-text"></div>
+        </div>
+
+        <div class="admin-block">
+          <h3>Chores</h3>
+          <form id="choreForm" class="form">
+            <label>Title <input name="title" required /></label>
+            <label>Category
+              <select name="category">
+                <option>Strength</option>
+                <option>Creativity</option>
+                <option>Focus</option>
+                <option>Kindness</option>
+              </select>
+            </label>
+            <label>XP <input name="xp" type="number" min="1" value="20" required /></label>
+            <label>Gold <input name="gold" type="number" min="0" value="5" required /></label>
+            <label>Description <input name="description" /></label>
+            <button type="submit" class="button">Add Chore</button>
+          </form>
+          <div id="choreAdminList" class="small-text"></div>
+        </div>
+
+        <div class="admin-block">
+          <h3>Shop Items</h3>
+          <form id="shopForm" class="form">
+            <label>Name <input name="name" required /></label>
+            <label>Cost <input name="cost" type="number" min="1" value="10" required /></label>
+            <label>Description <input name="description" /></label>
+            <button type="submit" class="button">Add Item</button>
+          </form>
+          <div id="shopAdminList" class="small-text"></div>
+        </div>
+
+        <div class="admin-block">
+          <h3>Raid</h3>
+          <form id="raidForm" class="form">
+            <label>Name <input name="name" required /></label>
+            <label>Boss Health <input name="health" type="number" min="10" value="150" required /></label>
+            <label>Reward XP <input name="xp" type="number" min="1" value="100" required /></label>
+            <label>Reward Gold <input name="gold" type="number" min="0" value="50" required /></label>
+            <button type="submit" class="button">Create Raid</button>
+          </form>
+          <div id="raidAdminList" class="small-text"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <template id="choreTemplate">
+    <div class="item">
+      <div>
+        <div class="item__title"></div>
+        <div class="item__meta"></div>
+        <div class="item__description"></div>
+      </div>
+      <button class="button button--small">Complete</button>
+    </div>
+  </template>
+
+  <template id="shopTemplate">
+    <div class="item">
+      <div>
+        <div class="item__title"></div>
+        <div class="item__description"></div>
+      </div>
+      <button class="button button--small">Purchase</button>
+    </div>
+  </template>
+
+  <template id="raidTemplate">
+    <div class="raid">
+      <div class="raid__header">
+        <div>
+          <div class="item__title raid__name"></div>
+          <div class="item__meta raid__status"></div>
+        </div>
+        <div class="raid__health">
+          <div class="progress"><span></span></div>
+        </div>
+      </div>
+      <div class="raid__actions">
+        <label>Participant
+          <select class="raid__profile"></select>
+        </label>
+        <label>Damage/Progress
+          <input type="number" class="raid__damage" min="1" value="10" />
+        </label>
+        <button class="button button--small raid__apply">Apply</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
